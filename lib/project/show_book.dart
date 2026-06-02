@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:untitled34/project/home.dart';
+import 'package:untitled34/project/show_profile.dart';
 
 // كلاس الواجهة لعرض الكتب
 class BookList extends StatefulWidget {
@@ -44,7 +45,8 @@ class _BookListState extends State<BookList> {
       return;
     }
 
-    final url = Uri.parse('http://127.0.0.1:8000/api/getBooks/admin/${widget.subjectId}');
+    final url = Uri.parse(
+        'http://127.0.0.1:8000/api/getBooks/admin/${widget.subjectId}');
 
     try {
       final response = await http.get(
@@ -119,7 +121,8 @@ class _BookListState extends State<BookList> {
         }
       } else {
         setState(() {
-          _message = 'Failed to delete book. Status code: ${response.statusCode}';
+          _message =
+              'Failed to delete book. Status code: ${response.statusCode}';
         });
       }
     } catch (e) {
@@ -144,79 +147,97 @@ class _BookListState extends State<BookList> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            isDesk ? Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.person, color: Colors.blueGrey),
-                  onPressed: () {},
-                ),
-                SizedBox(width: 600),
-              ],
-            ) : Container(),
-            isDesktop ? Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white54,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    height: 40,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.notification_important, color: Colors.blueGrey),
-                          onPressed: () {},
+            isDesk
+                ? Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.person, color: Colors.blueGrey),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) {
+                              return ProfileScreen();
+                            }),
+                          );
+                        },
+                      ),
+                      SizedBox(width: 600),
+                    ],
+                  )
+                : Container(),
+            isDesktop
+                ? Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white54,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.notification_important,
+                                    color: Colors.blueGrey),
+                                onPressed: () {},
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 10),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white54,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    height: 40,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.forward_to_inbox, color: Colors.blueGrey),
-                          onPressed: () {},
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 50, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white54,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.forward_to_inbox,
+                                    color: Colors.blueGrey),
+                                onPressed: () {},
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white54,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    height: 40,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.home, color: Colors.blueGrey),
-                          onPressed: () {
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(builder: (context) => Login()),
-                                  (Route<dynamic> route) => false,
-                            );
-                          },
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white54,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.home,
+                                    color: Colors.blueGrey),
+                                onPressed: () {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                        builder: (context) => Login()),
+                                    (Route<dynamic> route) => false,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(width: 280),
-              ],
-            ) : Container(),
+                      ),
+                      SizedBox(width: 280),
+                    ],
+                  )
+                : Container(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
               child: Container(
@@ -232,7 +253,8 @@ class _BookListState extends State<BookList> {
                     hintText: "                                       بحث  ",
                     hoverColor: Colors.cyan,
                     suffixIcon: IconButton(
-                      icon: const Icon(Icons.search_rounded, color: Colors.black12),
+                      icon: const Icon(Icons.search_rounded,
+                          color: Colors.black12),
                       onPressed: () {},
                     ),
                   ),
@@ -241,23 +263,39 @@ class _BookListState extends State<BookList> {
             ),
           ],
         ),
-        automaticallyImplyLeading: false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
+        automaticallyImplyLeading:
+            false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
           : _books.isNotEmpty
-          ? ListView.builder(
-        padding: EdgeInsets.all(20),
-        itemCount: _books.length,
-        itemBuilder: (context, index) {
-          final book = _books[index];
-          return BookCard(
-            book: book,
-            onDelete: () => _deleteBook(book.id),
-          );
-        },
-      )
-          : Center(child: Text(_message)),
+              ? Center(
+                  child: Stack(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                              image: AssetImage('images/image5.png'),
+                              fit: BoxFit.cover),
+                        ),
+                      ),
+                      Container(
+                        child: ListView.builder(
+                          padding: EdgeInsets.all(20),
+                          itemCount: _books.length,
+                          itemBuilder: (context, index) {
+                            final book = _books[index];
+                            return BookCard(
+                              book: book,
+                              onDelete: () => _deleteBook(book.id),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Center(child: Text(_message)),
     );
   }
 }
@@ -300,8 +338,7 @@ class BookCard extends StatelessWidget {
                   color: Colors.blueGrey[300],
                 ),
               ),
-              trailing:
-              TextButton(
+              trailing: TextButton(
                 onPressed: () {
                   // هنا يمكنك تنفيذ رمز لفتح الكتاب
                 },
@@ -313,12 +350,58 @@ class BookCard extends StatelessWidget {
             ),
             SizedBox(height: 8),
             Divider(),
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                icon: Icon(Icons.delete, color: Colors.red, size: 30),
-                onPressed: onDelete,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                MaterialButton(
+                  onPressed: onDelete,
+                  child: Container(
+                      decoration: BoxDecoration(),
+                      width: 170,
+                      height: 40,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "    حذف ",
+                            style: TextStyle(color: Colors.black, fontSize: 16),
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Icon(
+                            Icons.delete,
+                            color: Colors.red,
+                            size: 15,
+                          ),
+                        ],
+                      )),
+                ),
+                MaterialButton(
+                  onPressed: () {},
+                  child: Container(
+                      decoration: BoxDecoration(),
+                      width: 170,
+                      height: 40,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "   تعديل المعلومات ",
+                            style: TextStyle(color: Colors.black, fontSize: 16),
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Icon(
+                            Icons.edit,
+                            color: Colors.blue,
+                            size: 15,
+                          ),
+                        ],
+                      )),
+                ),
+              ],
             ),
           ],
         ),

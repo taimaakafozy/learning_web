@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:file_picker/file_picker.dart';
+// import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:untitled34/project/home.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:untitled34/project/show_profile.dart';
 
 class AddImageScreen extends StatefulWidget {
   @override
@@ -43,25 +44,28 @@ class _AddImageScreenState extends State<AddImageScreen> {
   }
 
   void _onSubjectSelected(String? selectedName) {
-    final selectedSubject = _subjects.firstWhere((subject) => subject.subjectName == selectedName);
+    final selectedSubject =
+        _subjects.firstWhere((subject) => subject.subjectName == selectedName);
     setState(() {
       _selectedSubjectName = selectedName;
       _selectedSubjectId = selectedSubject.id;
     });
   }
 
-
   Future<void> _pickImage() async {
     try {
-      final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final pickedFile =
+          await ImagePicker().pickImage(source: ImageSource.gallery);
       if (pickedFile != null) {
         final bytes = await pickedFile.readAsBytes();
         final fileName = pickedFile.path.split('/').last;
         setState(() {
           _selectedImageBytes = bytes;
           _selectedImageName = fileName;
-          _selectedImageSize = bytes.lengthInBytes / (1024 * 1024); // Convert size to MB
-          print('Image selected: $_selectedImageName, Size: $_selectedImageSize MB');
+          _selectedImageSize =
+              bytes.lengthInBytes / (1024 * 1024); // Convert size to MB
+          print(
+              'Image selected: $_selectedImageName, Size: $_selectedImageSize MB');
         });
       } else {
         print('No image selected');
@@ -71,17 +75,17 @@ class _AddImageScreenState extends State<AddImageScreen> {
     }
   }
 
-
-
-
   Future<void> _uploadImage() async {
-    if (_selectedImageBytes == null || _selectedSubjectId == null || _imageNameController.text.isEmpty) return;
+    if (_selectedImageBytes == null ||
+        _selectedSubjectId == null ||
+        _imageNameController.text.isEmpty) return;
 
     setState(() {
       _isUploading = true;
     });
 
-    final uploadUrl = Uri.parse('http://127.0.0.1:8000/api/insertAPlne/$_selectedSubjectId');
+    final uploadUrl =
+        Uri.parse('http://127.0.0.1:8000/api/insertAPlne/$_selectedSubjectId');
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token') ?? '';
 
@@ -103,10 +107,10 @@ class _AddImageScreenState extends State<AddImageScreen> {
         });
         Timer(Duration(seconds: 2), () {
           // Redirect to another page after 2 seconds (e.g., Home page)
-          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Login()));
+          Navigator.pushReplacement(
+              context, MaterialPageRoute(builder: (context) => Login()));
         });
         showResponseDialog('يرجى الانتظار قليلاً');
-
       } else {
         setState(() {
           _uploadMessage = 'فشل رفع الصورة';
@@ -143,213 +147,296 @@ class _AddImageScreenState extends State<AddImageScreen> {
     final isDesktop = MediaQuery.of(context).size.width >= 829;
     final isDesk = MediaQuery.of(context).size.width >= 1470;
     return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(
-        body: ListView(
-    children: [
-      Row(
-
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          isDesk?Row(children: [
-            IconButton(
-              icon: const Icon(
-                Icons.person,color: Colors.blueGrey,
-              ),onPressed: (){},),
-
-            SizedBox(width: 600,),
-          ],):Container(),
-
-          isDesktop?Row(children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-              child: Container( decoration: BoxDecoration(
-                  color: Colors.white54,
-                  borderRadius: BorderRadius.circular(12)),
-                height: 40,
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.notification_important,color: Colors.blueGrey,
-                      ),onPressed: (){},),
-
-                  ],
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              isDesk
+                  ? Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(
+                            Icons.person,
+                            color: Colors.blueGrey,
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) {
+                                return ProfileScreen();
+                              }),
+                            );
+                          },
+                        ),
+                        SizedBox(
+                          width: 600,
+                        ),
+                      ],
+                    )
+                  : Container(),
+              isDesktop
+                  ? Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 15, vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white54,
+                                borderRadius: BorderRadius.circular(12)),
+                            height: 40,
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.notification_important,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  onPressed: () {},
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 50, vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white54,
+                                borderRadius: BorderRadius.circular(12)),
+                            height: 40,
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.forward_to_inbox,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  onPressed: () {},
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 15, vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white54,
+                                borderRadius: BorderRadius.circular(12)),
+                            height: 40,
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.home,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  onPressed: () {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                          builder: (context) => Login()),
+                                      (Route<dynamic> route) => false,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 280,
+                        ),
+                      ],
+                    )
+                  : Container(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                child: Container(
+                  decoration: BoxDecoration(
+                      color: Colors.black12,
+                      borderRadius: BorderRadius.circular(12)),
+                  width: 230,
+                  height: 40,
+                  child: TextField(
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: "                                       بحث  ",
+                      hoverColor: Colors.cyan,
+                      suffixIcon: IconButton(
+                        icon: const Icon(
+                          Icons.search_rounded,
+                          color: Colors.black12,
+                        ),
+                        onPressed: () {},
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 50,vertical: 10),
-              child: Container( decoration: BoxDecoration(
-                  color: Colors.white54,
-                  borderRadius: BorderRadius.circular(12)),
-                height: 40,
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.forward_to_inbox,color: Colors.blueGrey,
-                      ),onPressed: (){
-
-                    },),
-
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-              child: Container( decoration: BoxDecoration(
-                  color: Colors.white54,
-                  borderRadius: BorderRadius.circular(12)),
-                height: 40,
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.home,color: Colors.blueGrey,
-                      ),onPressed: (){
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (context) => Login()),
-                            (Route<dynamic> route) => false,
-                      );
-                    },),
-
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(width: 300,),
-
-          ],):Container(),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 7),
-            child: Container( decoration: BoxDecoration(
-                color: Colors.black12,
-                borderRadius: BorderRadius.circular(12)),
-              width: 230,
-              height: 40,
-              child: TextField(
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: "                                       بحث  ",
-                  hoverColor: Colors.cyan,
-                  suffixIcon: IconButton(
-                    icon: const Icon(
-                      Icons.search_rounded,color: Colors.black12,
-                    ),onPressed: (){},),
-                ),
-              ),),
+            ],
           ),
-
-        ],
-      ),
-      Divider(color: Colors.black12,),
-    SizedBox(height: 50),
-    Center(
-    child: Container(
-    decoration: BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(15),
-    boxShadow: [
-    BoxShadow(
-    color: Colors.black12,
-    blurRadius: 10,
-    spreadRadius: 2,
-    )
-    ],
-    ),
-    padding: EdgeInsets.all(20),
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-    ElevatedButton(
-    onPressed: _pickImage,
-    child: Text('اختر صورة'),
-    ),
-    SizedBox(height: 20),
-    _selectedImageName != null
-    ? Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    Text(
-    'الصورة المختارة: $_selectedImageName',
-    style: TextStyle(fontSize: 16),
-    ),
-    Text(
-    'حجم الصورة: ${_selectedImageSize!.toStringAsFixed(2)} ميغابايت',
-    style: TextStyle(fontSize: 16),
-    ),
-    ],
-    )
-        : Text(
-    'لم يتم اختيار أي صورة',
-    style: TextStyle(fontSize: 16, color: Colors.red),
-    ),
-    SizedBox(height: 20),
-    TextField(
-    controller: _imageNameController,
-    decoration: InputDecoration(
-    labelText: 'اسم الصورة',
-    border: OutlineInputBorder(),
-    ),
-    ),
-    SizedBox(height: 30),
-    Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-    Text("اسم المادة", style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.w800)),
-    DropdownButton<String>(
-    hint: Text('اختر المادة'),
-    value: _selectedSubjectName,
-    items: _subjects.map((subject) {
-    return DropdownMenuItem<String>(
-    value: subject.subjectName,
-    child: Text(subject.subjectName),
-    );
-    }).toList(),
-    onChanged: _onSubjectSelected,
-    ),
-    ],
-    ),
-    if (_selectedSubjectId != null) ...[
-    SizedBox(height: 20),
-      Text(
-        'المادة: $_selectedSubjectName',
-        style: TextStyle(fontSize:  18),
-      ),
-      _isUploading
-          ? CircularProgressIndicator(
-        color: Colors.cyan,
-        strokeAlign: 1,
-        strokeWidth: 2,
-        semanticsLabel: "يرجي الانتظار",
-
-      )
-          : ElevatedButton(
-        onPressed: _uploadImage,
-        child: Text('رفع الصورة'),
-      ),
-
-      SizedBox(height: 20),
-      _uploadMessage.isNotEmpty
-          ? Text(
-        _uploadMessage,
-        style: TextStyle(
-          color: _uploadMessage.contains('نجاح') ? Colors.green : Colors.red,
-          fontWeight: FontWeight.bold,
+          automaticallyImplyLeading:
+              false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
         ),
-      )
-          : SizedBox.shrink(),
-      ],
-      ],
-    ),
+        body: Center(
+          child: Stack(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                      image: AssetImage('images/image5.png'),
+                      fit: BoxFit.cover),
+                ),
+              ),
+              Container(
+                child: ListView(
+                  children: [
+                    Divider(
+                      color: Colors.black12,
+                    ),
+                    SizedBox(height: 30),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: CircleAvatar(
+                            radius: 80,
+                            backgroundImage: AssetImage(
+                                'images/01f8559bc6aebbdd259a6a49c4026fe3.jpg'),
+                          ),
+                        )
+                      ],
+                    ),
+                    SizedBox(
+                      height: 20,
+                    ),
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Color.fromARGB(255, 234, 221, 245),
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 10,
+                                spreadRadius: 2,
+                              )
+                            ],
+                          ),
+                          padding: EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ElevatedButton(
+                                onPressed: _pickImage,
+                                child: Text('اختر صورة'),
+                              ),
+                              SizedBox(height: 20),
+                              _selectedImageName != null
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'الصورة المختارة: $_selectedImageName',
+                                          style: TextStyle(fontSize: 16),
+                                        ),
+                                        Text(
+                                          'حجم الصورة: ${_selectedImageSize!.toStringAsFixed(2)} ميغابايت',
+                                          style: TextStyle(fontSize: 16),
+                                        ),
+                                      ],
+                                    )
+                                  : Text(
+                                      'لم يتم اختيار أي صورة',
+                                      style: TextStyle(
+                                          fontSize: 16, color: Colors.red),
+                                    ),
+                              SizedBox(height: 20),
+                              TextField(
+                                controller: _imageNameController,
+                                decoration: InputDecoration(
+                                  labelText: 'اسم الصورة',
+                                  border: OutlineInputBorder(),
+                                ),
+                              ),
+                              SizedBox(height: 30),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text("اسم المادة",
+                                      style: TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w800)),
+                                  DropdownButton<String>(
+                                    hint: Text('اختر المادة'),
+                                    value: _selectedSubjectName,
+                                    items: _subjects.map((subject) {
+                                      return DropdownMenuItem<String>(
+                                        value: subject.subjectName,
+                                        child: Text(subject.subjectName),
+                                      );
+                                    }).toList(),
+                                    onChanged: _onSubjectSelected,
+                                  ),
+                                ],
+                              ),
+                              if (_selectedSubjectId != null) ...[
+                                SizedBox(height: 20),
+                                Text(
+                                  'المادة: $_selectedSubjectName',
+                                  style: TextStyle(fontSize: 18),
+                                ),
+                                _isUploading
+                                    ? CircularProgressIndicator(
+                                        color: Colors.cyan,
+                                        strokeAlign: 1,
+                                        strokeWidth: 2,
+                                        semanticsLabel: "يرجي الانتظار",
+                                      )
+                                    : ElevatedButton(
+                                        onPressed: _uploadImage,
+                                        child: Text('رفع الصورة'),
+                                      ),
+                                SizedBox(height: 20),
+                                _uploadMessage.isNotEmpty
+                                    ? Text(
+                                        _uploadMessage,
+                                        style: TextStyle(
+                                          color: _uploadMessage.contains('نجاح')
+                                              ? Colors.green
+                                              : Colors.red,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      )
+                                    : SizedBox.shrink(),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 100,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-    ),
-    ],
-    ),
-    ),
+      ),
     );
   }
 }
@@ -367,8 +454,7 @@ class Subject {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'subject_name': subjectName,
-  };
+        'id': id,
+        'subject_name': subjectName,
+      };
 }
-

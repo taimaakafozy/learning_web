@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:untitled34/project/show_book.dart';
 import 'package:untitled34/project/show_files.dart';
 import 'package:untitled34/project/show_photo.dart';
+import 'package:untitled34/project/show_profile.dart';
 import 'package:untitled34/project/show_videos.dart';
 import 'package:untitled34/project/home.dart';
 
@@ -60,174 +61,213 @@ class _SubjectDetailsScreenState extends State<SubjectDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
-        title:             Row(
-
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          isDesk?Row(children: [
-            IconButton(
-              icon: const Icon(
-                Icons.person,color: Colors.blueGrey,
-              ),onPressed: (){},),
-
-            SizedBox(width: 600,),
-          ],):Container(),
-
-          isDesktop?Row(children: [
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            isDesk
+                ? Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(
+                          Icons.person,
+                          color: Colors.blueGrey,
+                        ),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) {
+                              return ProfileScreen();
+                            }),
+                          );
+                        },
+                      ),
+                      SizedBox(
+                        width: 600,
+                      ),
+                    ],
+                  )
+                : Container(),
+            isDesktop
+                ? Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white54,
+                              borderRadius: BorderRadius.circular(12)),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.notification_important,
+                                  color: Colors.blueGrey,
+                                ),
+                                onPressed: () {},
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 50, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white54,
+                              borderRadius: BorderRadius.circular(12)),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.forward_to_inbox,
+                                  color: Colors.blueGrey,
+                                ),
+                                onPressed: () {},
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white54,
+                              borderRadius: BorderRadius.circular(12)),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.home,
+                                  color: Colors.blueGrey,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                        builder: (context) => Login()),
+                                    (Route<dynamic> route) => false,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 280,
+                      ),
+                    ],
+                  )
+                : Container(),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-              child: Container( decoration: BoxDecoration(
-                  color: Colors.white54,
-                  borderRadius: BorderRadius.circular(12)),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              child: Container(
+                decoration: BoxDecoration(
+                    color: Colors.black12,
+                    borderRadius: BorderRadius.circular(12)),
+                width: 230,
                 height: 40,
-                child: Row(
-                  children: [
-                    IconButton(
+                child: TextField(
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    hintText: "                                       بحث  ",
+                    hoverColor: Colors.cyan,
+                    suffixIcon: IconButton(
                       icon: const Icon(
-                        Icons.notification_important,color: Colors.blueGrey,
-                      ),onPressed: (){},),
-
-                  ],
+                        Icons.search_rounded,
+                        color: Colors.black12,
+                      ),
+                      onPressed: () {},
+                    ),
+                  ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 50,vertical: 10),
-              child: Container( decoration: BoxDecoration(
-                  color: Colors.white54,
-                  borderRadius: BorderRadius.circular(12)),
-                height: 40,
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.forward_to_inbox,color: Colors.blueGrey,
-                      ),onPressed: (){
-
-                    },),
-
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-              child: Container( decoration: BoxDecoration(
-                  color: Colors.white54,
-                  borderRadius: BorderRadius.circular(12)),
-                height: 40,
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.home,color: Colors.blueGrey,
-                      ),onPressed: (){
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (context) => Login()),
-                            (Route<dynamic> route) => false,
-                      );
-                    },),
-
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(width: 280,),
-
-          ],):Container(),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 7),
-            child: Container( decoration: BoxDecoration(
-                color: Colors.black12,
-                borderRadius: BorderRadius.circular(12)),
-              width: 230,
-              height: 40,
-              child: TextField(
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: "                                       بحث  ",
-                  hoverColor: Colors.cyan,
-                  suffixIcon: IconButton(
-                    icon: const Icon(
-                      Icons.search_rounded,color: Colors.black12,
-                    ),onPressed: (){},),
-                ),
-              ),),
-          ),
-
-        ],
-      ),
-        automaticallyImplyLeading: false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
-
+          ],
+        ),
+        automaticallyImplyLeading:
+            false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
       ),
       body: subjectDetails == null
           ? Center(child: CircularProgressIndicator())
-          : ListView(
-        padding: EdgeInsets.all(16.0),
-        children: [
-          _buildCardWithExpansionTile(
-            icon: Icons.video_library,
-            title: 'الفيديوهات',
-            subtitle: '${subjectDetails!['videos_num'] ?? 'N/A'}',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => VideoList(subjectId: widget.subjectId),
+          : Stack(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    image: DecorationImage(
+                        image: AssetImage('images/image5.png'),
+                        fit: BoxFit.cover),
+                  ),
                 ),
-              );
-            },
-          ),
-          _buildCardWithExpansionTile(
-            icon:
-            Icons.image,
-            title: 'الصور',
-
-            subtitle: '${subjectDetails!['photos_num'] ?? 'N/A'}',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ImageList(subjectId: widget.subjectId),
+                ListView(
+                  padding: EdgeInsets.all(16.0),
+                  children: [
+                    _buildCardWithExpansionTile(
+                      icon: Icons.video_library,
+                      title: 'الفيديوهات',
+                      subtitle: '${subjectDetails!['videos_num'] ?? 'N/A'}',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                VideoList(subjectId: widget.subjectId),
+                          ),
+                        );
+                      },
+                    ),
+                    _buildCardWithExpansionTile(
+                      icon: Icons.image,
+                      title: 'الصور',
+                      subtitle: '${subjectDetails!['photos_num'] ?? 'N/A'}',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                ImageList(subjectId: widget.subjectId),
+                          ),
+                        );
+                      },
+                    ),
+                    _buildCardWithExpansionTile(
+                      icon: Icons.file_copy,
+                      title: 'الملفات',
+                      subtitle: '${subjectDetails!['files_num'] ?? 'N/A'}',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                PdfList(subjectId: widget.subjectId),
+                          ),
+                        );
+                      },
+                    ),
+                    _buildCardWithExpansionTile(
+                      icon: Icons.book,
+                      title: 'الكتب',
+                      subtitle: '${subjectDetails!['books_num'] ?? 'N/A'}',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                BookList(subjectId: widget.subjectId),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-              );
-            },
-          ),
-          _buildCardWithExpansionTile(
-            icon: Icons.file_copy,
-            title: 'الملفات',
-            subtitle: '${subjectDetails!['files_num'] ?? 'N/A'}',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PdfList(subjectId: widget.subjectId),
-                ),
-              );
-            },
-          ),
-          _buildCardWithExpansionTile(
-            icon: Icons.book,
-            title: 'الكتب',
-
-            subtitle: '${subjectDetails!['books_num'] ?? 'N/A'}',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => BookList(subjectId: widget.subjectId),
-                ),
-              );
-            },
-          ),
-          _buildCardWithExpansionTile(
-            icon: Icons.quiz,
-            title: 'الاختبارات',
-            subtitle: '${subjectDetails!['exams_num'] ?? 'N/A'}',
-          ),
-        ],
-      ),
+              ],
+            ),
     );
   }
 
@@ -240,8 +280,11 @@ class _SubjectDetailsScreenState extends State<SubjectDetailsScreen> {
     return Card(
       child: ListTile(
         leading: Icon(icon, color: Colors.blue),
-        title: Text(title, style: Theme.of(context).textTheme.titleLarge,),
-        subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+        title: Text(
+          title,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        subtitle: Text(subtitle, style: TextStyle(color: Colors.red)),
         onTap: onTap,
       ),
     );

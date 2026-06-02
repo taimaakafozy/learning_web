@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:untitled34/project/home.dart';
+import 'package:untitled34/project/show_profile.dart';
 
 class PdfList extends StatefulWidget {
   final int subjectId;
@@ -32,7 +33,8 @@ class _PdfListState extends State<PdfList> {
 
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token') ?? '';
-    final url = Uri.parse('http://127.0.0.1:8000/api/retrivePdf/admin/${widget.subjectId}');
+    final url = Uri.parse(
+        'http://127.0.0.1:8000/api/retrivePdf/admin/${widget.subjectId}');
 
     try {
       final response = await http.get(
@@ -58,7 +60,8 @@ class _PdfListState extends State<PdfList> {
         }
       } else {
         setState(() {
-          _message = 'Failed to retrieve PDFs. Status code: ${response.statusCode}';
+          _message =
+              'Failed to retrieve PDFs. Status code: ${response.statusCode}';
         });
       }
     } catch (e) {
@@ -77,8 +80,6 @@ class _PdfListState extends State<PdfList> {
     return prefs.getString('access_token');
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.of(context).size.width >= 829;
@@ -92,87 +93,113 @@ class _PdfListState extends State<PdfList> {
           title: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              isDesk ? Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.person, color: Colors.blueGrey,
-                    ), onPressed: () {},),
-
-                  SizedBox(width: 600,),
-                ],
-              ) : Container(),
-
-              isDesktop ? Row(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                    child: Container(decoration: BoxDecoration(
-                        color: Colors.white54,
-                        borderRadius: BorderRadius.circular(12)),
-                      height: 40,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(
-                              Icons.notification_important, color: Colors.blueGrey,
-                            ), onPressed: () {},),
-
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 10),
-                    child: Container(decoration: BoxDecoration(
-                        color: Colors.white54,
-                        borderRadius: BorderRadius.circular(12)),
-                      height: 40,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(
-                              Icons.forward_to_inbox, color: Colors.blueGrey,
-                            ), onPressed: () {
-
-                          },),
-
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                    child: Container(decoration: BoxDecoration(
-                        color: Colors.white54,
-                        borderRadius: BorderRadius.circular(12)),
-                      height: 40,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(
-                              Icons.home, color: Colors.blueGrey,
-                            ), onPressed: () {
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(builder: (context) => Login()),
-                                  (Route<dynamic> route) => false,
+              isDesk
+                  ? Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(
+                            Icons.person,
+                            color: Colors.blueGrey,
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) {
+                                return ProfileScreen();
+                              }),
                             );
-                          },),
-
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 280,),
-
-                ],
-              ) : Container(),
-
+                          },
+                        ),
+                        SizedBox(
+                          width: 600,
+                        ),
+                      ],
+                    )
+                  : Container(),
+              isDesktop
+                  ? Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 15, vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white54,
+                                borderRadius: BorderRadius.circular(12)),
+                            height: 40,
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.notification_important,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  onPressed: () {},
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 50, vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white54,
+                                borderRadius: BorderRadius.circular(12)),
+                            height: 40,
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.forward_to_inbox,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  onPressed: () {},
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 15, vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white54,
+                                borderRadius: BorderRadius.circular(12)),
+                            height: 40,
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.home,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  onPressed: () {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                          builder: (context) => Login()),
+                                      (Route<dynamic> route) => false,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 280,
+                        ),
+                      ],
+                    )
+                  : Container(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-                child: Container(decoration: BoxDecoration(
-                    color: Colors.black12,
-                    borderRadius: BorderRadius.circular(12)),
+                child: Container(
+                  decoration: BoxDecoration(
+                      color: Colors.black12,
+                      borderRadius: BorderRadius.circular(12)),
                   width: 230,
                   height: 40,
                   child: TextField(
@@ -182,38 +209,58 @@ class _PdfListState extends State<PdfList> {
                       hoverColor: Colors.cyan,
                       suffixIcon: IconButton(
                         icon: const Icon(
-                          Icons.search_rounded, color: Colors.black12,
-                        ), onPressed: () {},),
+                          Icons.search_rounded,
+                          color: Colors.black12,
+                        ),
+                        onPressed: () {},
+                      ),
                     ),
-                  ),),
+                  ),
+                ),
               ),
-
             ],
           ),
-          automaticallyImplyLeading: false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
+          automaticallyImplyLeading:
+              false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
         ),
         body: _isLoading
             ? Center(child: CircularProgressIndicator())
             : _pdfs.isNotEmpty
-            ? ListView.builder(
-          padding: EdgeInsets.all(20),
-          itemCount: _pdfs.length,
-          itemBuilder: (context, index) {
-            final pdf = _pdfs[index];
-            return PdfCard(
-              pdf: pdf,
-              onView: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => PdfViewerScreen(pdfUrl: pdf.url),
-                  ),
-                );
-              },
-            );
-          },
-        )
-            : Center(child: Text(_message)),
+                ? Center(
+                    child: Stack(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            image: DecorationImage(
+                                image: AssetImage('images/image5.png'),
+                                fit: BoxFit.cover),
+                          ),
+                        ),
+                        Container(
+                          child: ListView.builder(
+                            padding: EdgeInsets.all(20),
+                            itemCount: _pdfs.length,
+                            itemBuilder: (context, index) {
+                              final pdf = _pdfs[index];
+                              return PdfCard(
+                                pdf: pdf,
+                                onView: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          PdfViewerScreen(pdfUrl: pdf.url),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Center(child: Text(_message)),
       ),
     );
   }
@@ -263,14 +310,58 @@ class PdfCard extends StatelessWidget {
             ),
             SizedBox(height: 8),
             Divider(),
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                icon: Icon(Icons.delete, color: Colors.red, size: 30),
-                onPressed: () {
-                  // Add delete functionality here if needed
-                },
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                MaterialButton(
+                  onPressed: () {},
+                  child: Container(
+                      decoration: BoxDecoration(),
+                      width: 170,
+                      height: 40,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "    حذف ",
+                            style: TextStyle(color: Colors.black, fontSize: 16),
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Icon(
+                            Icons.delete,
+                            color: Colors.red,
+                            size: 15,
+                          ),
+                        ],
+                      )),
+                ),
+                MaterialButton(
+                  onPressed: () {},
+                  child: Container(
+                      decoration: BoxDecoration(),
+                      width: 170,
+                      height: 40,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "   تعديل المعلومات ",
+                            style: TextStyle(color: Colors.black, fontSize: 16),
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Icon(
+                            Icons.edit,
+                            color: Colors.blue,
+                            size: 15,
+                          ),
+                        ],
+                      )),
+                ),
+              ],
             ),
           ],
         ),

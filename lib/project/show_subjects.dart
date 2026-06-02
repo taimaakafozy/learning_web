@@ -2,12 +2,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:untitled34/project/show_profile.dart';
 import 'package:untitled34/project/show_subject_fields.dart';
 import 'package:untitled34/project/home.dart';
 
 class Subject {
   final int id;
-  final String subjectName;
+  String subjectName;
   Subject({required this.id, required this.subjectName});
   factory Subject.fromJson(Map<String, dynamic> json) {
     return Subject(
@@ -17,9 +18,9 @@ class Subject {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'subject_name': subjectName,
-  };
+        'id': id,
+        'subject_name': subjectName,
+      };
 }
 
 class SubjectsScreen extends StatefulWidget {
@@ -97,8 +98,75 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
 
   Future<void> _saveSubjects(List<Subject> subjects) async {
     final prefs = await SharedPreferences.getInstance();
-    final String subjectsJson = jsonEncode(subjects.map((subject) => subject.toJson()).toList());
+    final String subjectsJson =
+        jsonEncode(subjects.map((subject) => subject.toJson()).toList());
     await prefs.setString('subjects', subjectsJson);
+  }
+
+  Future<void> updateSubject(int id, String newName) async {
+    final token = await _getToken();
+    final response = await http.put(
+      Uri.parse('http://127.0.0.1:8000/api/updateSubject/$id'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: json.encode({'subject_name': newName}),
+    );
+
+    if (response.statusCode == 200) {
+      final responseBody = json.decode(response.body);
+      if (responseBody['status'] == true) {
+        setState(() {
+          final subject = _subjects.firstWhere((subject) => subject.id == id);
+          subject.subjectName = newName;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(responseBody['message'])),
+        );
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update the subject')),
+      );
+    }
+  }
+
+  void _showEditDialog(int id, String currentName) {
+    final TextEditingController _controller =
+        TextEditingController(text: currentName);
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('تعديل اسم المادة'),
+          content: TextField(
+            controller: _controller,
+            decoration: InputDecoration(hintText: "أدخل اسم المادة الجديد"),
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                final newName = _controller.text.trim();
+                if (newName.isNotEmpty) {
+                  updateSubject(id, newName);
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text('حفظ'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('إلغاء'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void showResponseDialog(String responseMessage) {
@@ -126,90 +194,118 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     final isDesktop = MediaQuery.of(context).size.width >= 829;
     final isDesk = MediaQuery.of(context).size.width >= 1470;
     return Scaffold(
-      appBar:
-      AppBar(
+      appBar: AppBar(
         backgroundColor: Colors.white,
-        title:   Row(
-
+        title: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            isDesk?Row(children: [
-              IconButton(
-                icon: const Icon(
-                  Icons.person,color: Colors.blueGrey,
-                ),onPressed: (){},),
-
-              SizedBox(width: 600,),
-            ],):Container(),
-
-            isDesktop?Row(children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                child: Container( decoration: BoxDecoration(
-                    color: Colors.white54,
-                    borderRadius: BorderRadius.circular(12)),
-                  height: 40,
-                  child: Row(
+            isDesk
+                ? Row(
                     children: [
                       IconButton(
                         icon: const Icon(
-                          Icons.notification_important,color: Colors.blueGrey,
-                        ),onPressed: (){},),
-
+                          Icons.person,
+                          color: Colors.blueGrey,
+                        ),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) {
+                              return ProfileScreen();
+                            }),
+                          );
+                        },
+                      ),
+                      SizedBox(
+                        width: 600,
+                      ),
                     ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 50,vertical: 10),
-                child: Container( decoration: BoxDecoration(
-                    color: Colors.white54,
-                    borderRadius: BorderRadius.circular(12)),
-                  height: 40,
-                  child: Row(
+                  )
+                : Container(),
+            isDesktop
+                ? Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(
-                          Icons.forward_to_inbox,color: Colors.blueGrey,
-                        ),onPressed: (){
-
-                      },),
-
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white54,
+                              borderRadius: BorderRadius.circular(12)),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.notification_important,
+                                  color: Colors.blueGrey,
+                                ),
+                                onPressed: () {},
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 50, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white54,
+                              borderRadius: BorderRadius.circular(12)),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.forward_to_inbox,
+                                  color: Colors.blueGrey,
+                                ),
+                                onPressed: () {},
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white54,
+                              borderRadius: BorderRadius.circular(12)),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.home,
+                                  color: Colors.blueGrey,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                        builder: (context) => Login()),
+                                    (Route<dynamic> route) => false,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 280,
+                      ),
                     ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                child: Container( decoration: BoxDecoration(
-                    color: Colors.white54,
-                    borderRadius: BorderRadius.circular(12)),
-                  height: 40,
-                  child: Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(
-                          Icons.home,color: Colors.blueGrey,
-                        ),onPressed: (){
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => Login()),
-                              (Route<dynamic> route) => false,
-                        );
-                      },),
-
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(width: 280,),
-
-            ],):Container(),
-
+                  )
+                : Container(),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 7),
-              child: Container( decoration: BoxDecoration(
-                  color: Colors.black12,
-                  borderRadius: BorderRadius.circular(12)),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              child: Container(
+                decoration: BoxDecoration(
+                    color: Colors.black12,
+                    borderRadius: BorderRadius.circular(12)),
                 width: 230,
                 height: 40,
                 child: TextField(
@@ -219,87 +315,148 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
                     hoverColor: Colors.cyan,
                     suffixIcon: IconButton(
                       icon: const Icon(
-                        Icons.search_rounded,color: Colors.black12,
-                      ),onPressed: (){},),
-                  ),
-                ),),
-            ),
-
-          ],
-        ),
-        automaticallyImplyLeading: false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
-      ),
-      body: ListView.builder(
-        itemCount: _subjects.length,
-        itemBuilder: (context, index) {
-          final subject = _subjects[index];
-          return GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SubjectDetailsScreen(subjectId: subject.id),
-                ),
-              );
-            },
-            child: Card(
-              elevation: 4.0,
-              color: Colors.white70,
-              margin: EdgeInsets.all(8.0),
-              child: Padding(
-                padding: EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${subject.id} ',
-                      style: TextStyle(
-                        fontSize: 20.0,
-                        fontWeight: FontWeight.bold,
+                        Icons.search_rounded,
+                        color: Colors.black12,
                       ),
+                      onPressed: () {},
                     ),
-                    SizedBox(height: 8.0),
-                    Text(
-                      'المادة : ${subject.subjectName}',
-                      style: TextStyle(fontSize: 16.0,fontWeight: FontWeight.w900),
-                    ),
-                    SizedBox(height: 8.0),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        IconButton(
-                          onPressed: () => deleteSubject(subject.id),
-                          icon: Icon(
-                            Icons.delete,
-                            size: 25,
-                            color: Colors.red,
-                          ),
-                        ),
-                        SizedBox(width: 100),
-                        ElevatedButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => SubjectDetailsScreen(subjectId: subject.id),
-                              ),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            backgroundColor: Colors.blue,
-                          ),
-                          child: Text('       دخول        ', style: TextStyle(fontSize: 18)),
-                        ),
-                      ],
-                    ),
-                    Divider(color: Colors.blue),
-                  ],
+                  ),
                 ),
               ),
             ),
-          );
-        },
+          ],
+        ),
+        automaticallyImplyLeading:
+            false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
+      ),
+      body: Center(
+        child: Stack(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                    image: AssetImage('images/image5.png'), fit: BoxFit.cover),
+              ),
+            ),
+            Container(
+              child: ListView.builder(
+                itemCount: _subjects.length,
+                itemBuilder: (context, index) {
+                  final subject = _subjects[index];
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              SubjectDetailsScreen(subjectId: subject.id),
+                        ),
+                      );
+                    },
+                    child: Card(
+                      elevation: 4.0,
+                      color: Colors.white,
+                      margin: EdgeInsets.all(8.0),
+                      child: Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            SizedBox(height: 8.0),
+                            Text(
+                              'المادة : ${subject.subjectName}',
+                              style: TextStyle(
+                                  fontSize: 16.0, fontWeight: FontWeight.w900),
+                            ),
+                            SizedBox(height: 8.0),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                MaterialButton(
+                                  onPressed: () => _showEditDialog(
+                                      subject.id, subject.subjectName),
+                                  child: Container(
+                                    width: 170,
+                                    height: 40,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text("تعديل",
+                                            style: TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 16)),
+                                        SizedBox(width: 4),
+                                        Icon(Icons.edit,
+                                            color: Colors.blue, size: 15),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 50,
+                                ),
+                                MaterialButton(
+                                  onPressed: () => deleteSubject(subject.id),
+                                  child: Container(
+                                      decoration: BoxDecoration(),
+                                      width: 170,
+                                      height: 40,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            "    حذف ",
+                                            style: TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 16),
+                                          ),
+                                          SizedBox(
+                                            width: 4,
+                                          ),
+                                          Icon(
+                                            Icons.delete,
+                                            color: Colors.red,
+                                            size: 15,
+                                          ),
+                                        ],
+                                      )),
+                                ),
+                                SizedBox(width: 100),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            SubjectDetailsScreen(
+                                                subjectId: subject.id),
+                                      ),
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    backgroundColor:
+                                        Color.fromARGB(255, 190, 170, 208),
+                                  ),
+                                  child: Text('       دخول        ',
+                                      style: TextStyle(fontSize: 18)),
+                                ),
+                              ],
+                            ),
+                            Divider(
+                                color: const Color.fromARGB(255, 149, 33, 243)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

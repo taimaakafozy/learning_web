@@ -75,7 +75,7 @@ class _ProfileScreenState extends State<Admins> {
     var token = await getToken();
 
     final response = await http.delete(
-      Uri.parse('http://127.0.0.1:8000/api/delete-admin/$id'),  // تعديل هنا
+      Uri.parse('http://127.0.0.1:8000/api/delete-admin/$id'), // تعديل هنا
       headers: {
         "Content-Type": "application/json",
         "Accept": "application/json",
@@ -97,7 +97,8 @@ class _ProfileScreenState extends State<Admins> {
       }
     } else {
       setState(() {
-        _message = 'Failed to delete admin. Status code: ${response.statusCode}';
+        _message =
+            'Failed to delete admin. Status code: ${response.statusCode}';
       });
     }
   }
@@ -105,6 +106,7 @@ class _ProfileScreenState extends State<Admins> {
   @override
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.of(context).size.width >= 829;
+    // ignore: unused_local_variable
     final isDesk = MediaQuery.of(context).size.width >= 1470;
     return Scaffold(
       appBar: AppBar(
@@ -116,7 +118,8 @@ class _ProfileScreenState extends State<Admins> {
               Row(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 15, vertical: 10),
                     child: Container(
                       decoration: BoxDecoration(
                           color: Colors.white54,
@@ -136,7 +139,8 @@ class _ProfileScreenState extends State<Admins> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 50, vertical: 10),
                     child: Container(
                       decoration: BoxDecoration(
                           color: Colors.white54,
@@ -156,7 +160,8 @@ class _ProfileScreenState extends State<Admins> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 15, vertical: 10),
                     child: Container(
                       decoration: BoxDecoration(
                           color: Colors.white54,
@@ -171,8 +176,9 @@ class _ProfileScreenState extends State<Admins> {
                             ),
                             onPressed: () {
                               Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(builder: (context) => Login()),
-                                    (Route<dynamic> route) => false,
+                                MaterialPageRoute(
+                                    builder: (context) => Login()),
+                                (Route<dynamic> route) => false,
                               );
                             },
                           ),
@@ -214,93 +220,194 @@ class _ProfileScreenState extends State<Admins> {
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
           : _profileData != null
-          ? ListView.builder(
-        padding: const EdgeInsets.all(16.0),
-        itemCount: _profileData!.length,
-        itemBuilder: (context, index) {
-          final profile = _profileData![index];
-          return Card(
-            margin: const EdgeInsets.symmetric(vertical: 10),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 35,),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+              ? Center(
+                  child: Stack(
                     children: [
-                      Text(' ${profile['first_name']} ', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 23),),
-                      Text(' ${profile['last_name']} ', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 23),),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(' ${profile['email']} ', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 17),),
-                      Text(" : الأيميل  ", style: TextStyle(fontSize: 20,color: Colors.blue),),
-                      Icon(Icons.email,color: Colors.blueGrey,),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(' ${profile['role']} ', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 17),),
-                      Text(" : الدور  ", style: TextStyle(fontSize: 20,color: Colors.blue),),
-                      Icon(Icons.accessibility_new_sharp,color: Colors.blueGrey,),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(' ${profile['phone_no']} ', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 17),),
-                      Text(" : رقم الهاتف  ", style: TextStyle(fontSize: 20,color: Colors.blue),),
-                      Icon(Icons.phone,color: Colors.blueGrey,),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(' ${profile['created_at']} ', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 17),),
-                      Text(" : تاريخ الانشاء  ", style: TextStyle(fontSize: 20,color: Colors.blue),),
-                      Icon(Icons.date_range_outlined,color: Colors.blueGrey,),
-                    ],
-                  ),
-                  SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      MaterialButton(
-                        onPressed: () {},
-                        child: Container(
-                            width: 170,
-                            height: 40,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text("   تعديل المعلومات ", style: TextStyle(color: Colors.black, fontSize: 16),),
-                                SizedBox(width: 4,),
-                                Icon(Icons.edit, color: Colors.blue, size: 15,),
-                              ],
-                            )),
+                      Container(
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                              image: AssetImage('images/image5.png'),
+                              fit: BoxFit.cover),
+                        ),
                       ),
-                      ElevatedButton.icon(
-                        onPressed: () async {
-                          await _deleteAdmin(profile['id']);
-                        },
-                        icon: Icon(Icons.delete, color: Colors.white),
-                        label: Text("حذف", style: TextStyle(color: Colors.white)),
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                      Container(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(16.0),
+                          itemCount: _profileData!.length,
+                          itemBuilder: (context, index) {
+                            final profile = _profileData![index];
+                            return Card(
+                              margin: const EdgeInsets.symmetric(vertical: 10),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(
+                                      height: 35,
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          ' ${profile['first_name']} ',
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 23),
+                                        ),
+                                        Text(
+                                          ' ${profile['last_name']} ',
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 23),
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          ' ${profile['email']} ',
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 17),
+                                        ),
+                                        Text(
+                                          " : الأيميل  ",
+                                          style: TextStyle(
+                                              fontSize: 20, color: Colors.blue),
+                                        ),
+                                        Icon(
+                                          Icons.email,
+                                          color: Colors.blueGrey,
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          ' ${profile['role']} ',
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 17),
+                                        ),
+                                        Text(
+                                          " : الدور  ",
+                                          style: TextStyle(
+                                              fontSize: 20, color: Colors.blue),
+                                        ),
+                                        Icon(
+                                          Icons.accessibility_new_sharp,
+                                          color: Colors.blueGrey,
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          ' ${profile['phone_no']} ',
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 17),
+                                        ),
+                                        Text(
+                                          " : رقم الهاتف  ",
+                                          style: TextStyle(
+                                              fontSize: 20, color: Colors.blue),
+                                        ),
+                                        Icon(
+                                          Icons.phone,
+                                          color: Colors.blueGrey,
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          ' ${profile['created_at']} ',
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 17),
+                                        ),
+                                        Text(
+                                          " : تاريخ الانشاء  ",
+                                          style: TextStyle(
+                                              fontSize: 20, color: Colors.blue),
+                                        ),
+                                        Icon(
+                                          Icons.date_range_outlined,
+                                          color: Colors.blueGrey,
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 10),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        MaterialButton(
+                                          onPressed: () {},
+                                          child: Container(
+                                              color: Color.fromARGB(
+                                                  255, 202, 161, 225),
+                                              width: 170,
+                                              height: 40,
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    "   تعديل المعلومات ",
+                                                    style: TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 16),
+                                                  ),
+                                                  SizedBox(
+                                                    width: 4,
+                                                  ),
+                                                  Icon(
+                                                    Icons.edit,
+                                                    color: Colors.blue,
+                                                    size: 15,
+                                                  ),
+                                                ],
+                                              )),
+                                        ),
+                                        ElevatedButton.icon(
+                                          onPressed: () async {
+                                            await _deleteAdmin(profile['id']);
+                                          },
+                                          icon: Icon(Icons.delete,
+                                              color: Colors.white),
+                                          label: Text("حذف",
+                                              style: TextStyle(
+                                                  color: Colors.white)),
+                                          style: ElevatedButton.styleFrom(
+                                              backgroundColor: Color.fromARGB(
+                                                  255, 202, 161, 225)),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          );
-        },
-      )
-          : Center(child: Text(_message)),
+                )
+              : Center(child: Text(_message)),
     );
   }
 }

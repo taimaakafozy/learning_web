@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:untitled34/project/home.dart';
+import 'package:untitled34/project/show_profile.dart';
 
 class ImageList extends StatefulWidget {
   final int subjectId;
@@ -31,7 +32,8 @@ class _ImageListState extends State<ImageList> {
 
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token') ?? '';
-    final url = Uri.parse('http://127.0.0.1:8000/api/retriveTHEPlanes/admin/${widget.subjectId}');
+    final url = Uri.parse(
+        'http://127.0.0.1:8000/api/retriveTHEPlanes/admin/${widget.subjectId}');
 
     try {
       final response = await http.get(
@@ -58,7 +60,8 @@ class _ImageListState extends State<ImageList> {
         }
       } else {
         setState(() {
-          _message = 'Failed to retrieve images. Status code: ${response.statusCode}';
+          _message =
+              'Failed to retrieve images. Status code: ${response.statusCode}';
         });
       }
     } catch (e) {
@@ -108,7 +111,8 @@ class _ImageListState extends State<ImageList> {
         final jsonResponse = json.decode(response.body);
         if (jsonResponse['status'] == true) {
           setState(() {
-            _images.removeWhere((image) => image.id == id); // Remove the deleted image from the list
+            _images.removeWhere((image) =>
+                image.id == id); // Remove the deleted image from the list
             _message = jsonResponse['message'];
           });
         } else {
@@ -118,7 +122,8 @@ class _ImageListState extends State<ImageList> {
         }
       } else {
         setState(() {
-          _message = 'Failed to delete image. Status code: ${response.statusCode}';
+          _message =
+              'Failed to delete image. Status code: ${response.statusCode}';
         });
       }
     } catch (e) {
@@ -143,87 +148,113 @@ class _ImageListState extends State<ImageList> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            isDesk ? Row(
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.person, color: Colors.blueGrey,
-                  ), onPressed: () {},),
-
-                SizedBox(width: 600,),
-              ],
-            ) : Container(),
-
-            isDesktop ? Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                  child: Container(decoration: BoxDecoration(
-                      color: Colors.white54,
-                      borderRadius: BorderRadius.circular(12)),
-                    height: 40,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(
-                            Icons.notification_important, color: Colors.blueGrey,
-                          ), onPressed: () {},),
-
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 10),
-                  child: Container(decoration: BoxDecoration(
-                      color: Colors.white54,
-                      borderRadius: BorderRadius.circular(12)),
-                    height: 40,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(
-                            Icons.forward_to_inbox, color: Colors.blueGrey,
-                          ), onPressed: () {
-
-                        },),
-
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                  child: Container(decoration: BoxDecoration(
-                      color: Colors.white54,
-                      borderRadius: BorderRadius.circular(12)),
-                    height: 40,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(
-                            Icons.home, color: Colors.blueGrey,
-                          ), onPressed: () {
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(builder: (context) => Login()),
-                                (Route<dynamic> route) => false,
+            isDesk
+                ? Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(
+                          Icons.person,
+                          color: Colors.blueGrey,
+                        ),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) {
+                              return ProfileScreen();
+                            }),
                           );
-                        },),
-
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(width: 280,),
-
-              ],
-            ) : Container(),
-
+                        },
+                      ),
+                      SizedBox(
+                        width: 600,
+                      ),
+                    ],
+                  )
+                : Container(),
+            isDesktop
+                ? Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white54,
+                              borderRadius: BorderRadius.circular(12)),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.notification_important,
+                                  color: Colors.blueGrey,
+                                ),
+                                onPressed: () {},
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 50, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white54,
+                              borderRadius: BorderRadius.circular(12)),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.forward_to_inbox,
+                                  color: Colors.blueGrey,
+                                ),
+                                onPressed: () {},
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white54,
+                              borderRadius: BorderRadius.circular(12)),
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.home,
+                                  color: Colors.blueGrey,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(
+                                        builder: (context) => Login()),
+                                    (Route<dynamic> route) => false,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 280,
+                      ),
+                    ],
+                  )
+                : Container(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-              child: Container(decoration: BoxDecoration(
-                  color: Colors.black12,
-                  borderRadius: BorderRadius.circular(12)),
+              child: Container(
+                decoration: BoxDecoration(
+                    color: Colors.black12,
+                    borderRadius: BorderRadius.circular(12)),
                 width: 230,
                 height: 40,
                 child: TextField(
@@ -233,41 +264,61 @@ class _ImageListState extends State<ImageList> {
                     hoverColor: Colors.cyan,
                     suffixIcon: IconButton(
                       icon: const Icon(
-                        Icons.search_rounded, color: Colors.black12,
-                      ), onPressed: () {},),
+                        Icons.search_rounded,
+                        color: Colors.black12,
+                      ),
+                      onPressed: () {},
+                    ),
                   ),
-                ),),
+                ),
+              ),
             ),
-
           ],
         ),
-        automaticallyImplyLeading: false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
+        automaticallyImplyLeading:
+            false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
           : _images.isNotEmpty
-          ? ListView.builder(
-        padding: EdgeInsets.all(20),
-        itemCount: _images.length,
-        itemBuilder: (context, index) {
-          final image = _images[index];
-          return ImageCard(
-            image: image,
-            onView: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ImageViewerScreen(imageUrl: image.url),
-                ),
-              );
-            },
-            onDelete: () {
-              _deleteImage(image.id);
-            },
-          );
-        },
-      )
-          : Center(child: Text(_message)),
+              ? Center(
+                  child: Stack(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                              image: AssetImage('images/image5.png'),
+                              fit: BoxFit.cover),
+                        ),
+                      ),
+                      Container(
+                        child: ListView.builder(
+                          padding: EdgeInsets.all(20),
+                          itemCount: _images.length,
+                          itemBuilder: (context, index) {
+                            final image = _images[index];
+                            return ImageCard(
+                              image: image,
+                              onView: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        ImageViewerScreen(imageUrl: image.url),
+                                  ),
+                                );
+                              },
+                              onDelete: () {
+                                _deleteImage(image.id);
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Center(child: Text(_message)),
     );
   }
 }
@@ -277,7 +328,8 @@ class ImageCard extends StatelessWidget {
   final VoidCallback onView;
   final VoidCallback onDelete;
 
-  ImageCard({required this.image, required this.onView, required this.onDelete});
+  ImageCard(
+      {required this.image, required this.onView, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
@@ -317,12 +369,58 @@ class ImageCard extends StatelessWidget {
             ),
             SizedBox(height: 8),
             Divider(),
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                icon: Icon(Icons.delete, color: Colors.red, size: 30),
-                onPressed: onDelete,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                MaterialButton(
+                  onPressed: onDelete,
+                  child: Container(
+                      decoration: BoxDecoration(),
+                      width: 170,
+                      height: 40,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "    حذف ",
+                            style: TextStyle(color: Colors.black, fontSize: 16),
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Icon(
+                            Icons.delete,
+                            color: Colors.red,
+                            size: 15,
+                          ),
+                        ],
+                      )),
+                ),
+                MaterialButton(
+                  onPressed: () {},
+                  child: Container(
+                      decoration: BoxDecoration(),
+                      width: 170,
+                      height: 40,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "   تعديل المعلومات ",
+                            style: TextStyle(color: Colors.black, fontSize: 16),
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Icon(
+                            Icons.edit,
+                            color: Colors.blue,
+                            size: 15,
+                          ),
+                        ],
+                      )),
+                ),
+              ],
             ),
           ],
         ),
@@ -345,20 +443,23 @@ class ImageViewerScreen extends StatelessWidget {
       body: Center(
         child: Image.network(
           imageUrl,
-          loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+          loadingBuilder: (BuildContext context, Widget child,
+              ImageChunkEvent? loadingProgress) {
             if (loadingProgress == null) {
               return child;
             } else {
               return Center(
                 child: CircularProgressIndicator(
                   value: loadingProgress.expectedTotalBytes != null
-                      ? loadingProgress.cumulativeBytesLoaded / (loadingProgress.expectedTotalBytes ?? 1)
+                      ? loadingProgress.cumulativeBytesLoaded /
+                          (loadingProgress.expectedTotalBytes ?? 1)
                       : null,
                 ),
               );
             }
           },
-          errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) {
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stackTrace) {
             print('Error: $error'); // Log the error
             return Center(child: Text('Failed to load image'));
           },

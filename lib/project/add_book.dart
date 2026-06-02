@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -7,7 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:untitled34/project/home.dart';
-import 'package:untitled34/project/signin.dart';
+import 'package:untitled34/project/show_profile.dart';
+// import 'package:untitled34/project/signin.dart';
 
 // الكلاس الرئيسي للواجهة
 class AddBook extends StatefulWidget {
@@ -48,7 +48,8 @@ class _BookUploaderState extends State<AddBook> {
   }
 
   void _onSubjectSelected(String? selectedName) {
-    final selectedSubject = _subjects.firstWhere((subject) => subject.subjectName == selectedName);
+    final selectedSubject =
+        _subjects.firstWhere((subject) => subject.subjectName == selectedName);
     setState(() {
       _selectedSubjectName = selectedName;
       _selectedSubjectId = selectedSubject.id;
@@ -61,7 +62,9 @@ class _BookUploaderState extends State<AddBook> {
         type: FileType.custom,
         allowedExtensions: ['pdf'],
       );
-      if (result != null && result.files.isNotEmpty && result.files.single.bytes != null) {
+      if (result != null &&
+          result.files.isNotEmpty &&
+          result.files.single.bytes != null) {
         setState(() {
           _selectedFileBytes = result.files.single.bytes;
           _selectedFileName = result.files.single.name;
@@ -74,13 +77,18 @@ class _BookUploaderState extends State<AddBook> {
   }
 
   Future<void> _uploadBook() async {
-    if (_selectedFileBytes == null || _selectedSubjectId == null || _bookNameController.text.isEmpty || _descriptionController.text.isEmpty || _pagesNumberController.text.isEmpty) return;
+    if (_selectedFileBytes == null ||
+        _selectedSubjectId == null ||
+        _bookNameController.text.isEmpty ||
+        _descriptionController.text.isEmpty ||
+        _pagesNumberController.text.isEmpty) return;
 
     setState(() {
       _isUploading = true;
     });
 
-    final uploadUrl = Uri.parse('http://127.0.0.1:8000/api/store-book/$_selectedSubjectId');
+    final uploadUrl =
+        Uri.parse('http://127.0.0.1:8000/api/store-book/$_selectedSubjectId');
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token') ?? '';
 
@@ -103,10 +111,10 @@ class _BookUploaderState extends State<AddBook> {
           _uploadMessage = 'تم رفع الكتاب بنجاح';
         });
         Timer(Duration(seconds: 2), () {
-          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Login()));
+          Navigator.pushReplacement(
+              context, MaterialPageRoute(builder: (context) => Login()));
         });
         showResponseDialog('الرجاء الانتظار لحظة');
-
       } else {
         setState(() {
           _uploadMessage = 'فشل رفع الكتاب';
@@ -145,219 +153,303 @@ class _BookUploaderState extends State<AddBook> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        body: ListView(
-          children: [
-            Row(
-
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                isDesk?Row(children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.person,color: Colors.blueGrey,
-                    ),onPressed: (){},),
-
-                  SizedBox(width: 600,),
-                ],):Container(),
-
-                isDesktop?Row(children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                    child: Container( decoration: BoxDecoration(
-                        color: Colors.white54,
-                        borderRadius: BorderRadius.circular(12)),
-                      height: 40,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(
-                              Icons.notification_important,color: Colors.blueGrey,
-                            ),onPressed: (){},),
-
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 50,vertical: 10),
-                    child: Container( decoration: BoxDecoration(
-                        color: Colors.white54,
-                        borderRadius: BorderRadius.circular(12)),
-                      height: 40,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(
-                              Icons.forward_to_inbox,color: Colors.blueGrey,
-                            ),onPressed: (){
-
-                          },),
-
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                    child: Container( decoration: BoxDecoration(
-                        color: Colors.white54,
-                        borderRadius: BorderRadius.circular(12)),
-                      height: 40,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(
-                              Icons.home,color: Colors.blueGrey,
-                            ),onPressed: (){
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(builder: (context) => Login()),
-                                  (Route<dynamic> route) => false,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              isDesk
+                  ? Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(
+                            Icons.person,
+                            color: Colors.blueGrey,
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) {
+                                return ProfileScreen();
+                              }),
                             );
-                          },),
-
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 300,),
-
-                ],):Container(),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 7),
-                  child: Container( decoration: BoxDecoration(
+                          },
+                        ),
+                        SizedBox(
+                          width: 600,
+                        ),
+                      ],
+                    )
+                  : Container(),
+              isDesktop
+                  ? Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 15, vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white54,
+                                borderRadius: BorderRadius.circular(12)),
+                            height: 40,
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.notification_important,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  onPressed: () {},
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 50, vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white54,
+                                borderRadius: BorderRadius.circular(12)),
+                            height: 40,
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.forward_to_inbox,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  onPressed: () {},
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 15, vertical: 10),
+                          child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white54,
+                                borderRadius: BorderRadius.circular(12)),
+                            height: 40,
+                            child: Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.home,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  onPressed: () {
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                          builder: (context) => Login()),
+                                      (Route<dynamic> route) => false,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 280,
+                        ),
+                      ],
+                    )
+                  : Container(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                child: Container(
+                  decoration: BoxDecoration(
                       color: Colors.black12,
                       borderRadius: BorderRadius.circular(12)),
-                    width: 230,
-                    height: 40,
-                    child: TextField(
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        hintText: "                                       بحث  ",
-                        hoverColor: Colors.cyan,
-                        suffixIcon: IconButton(
-                          icon: const Icon(
-                            Icons.search_rounded,color: Colors.black12,
-                          ),onPressed: (){},),
+                  width: 230,
+                  height: 40,
+                  child: TextField(
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: "                                       بحث  ",
+                      hoverColor: Colors.cyan,
+                      suffixIcon: IconButton(
+                        icon: const Icon(
+                          Icons.search_rounded,
+                          color: Colors.black12,
+                        ),
+                        onPressed: () {},
                       ),
-                    ),),
+                    ),
+                  ),
                 ),
-
-              ],
-            ),
-            Divider(color: Colors.black12,),
-            SizedBox(height: 50),
-            Center(
-              child: Container(
+              ),
+            ],
+          ),
+          automaticallyImplyLeading:
+              false, // هذا يمنع ظهور أيقونة الرجوع التلقائية
+        ),
+        body: Center(
+          child: Stack(
+            children: [
+              Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(15),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                    )
-                  ],
+                  image: DecorationImage(
+                      image: AssetImage('images/image5.png'),
+                      fit: BoxFit.cover),
                 ),
-                padding: EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+              ),
+              Container(
+                child: ListView(
                   children: [
-                    ElevatedButton(
-                      onPressed: _pickFile,
-                      child: Text('اختر ملف PDF'),
+                    Divider(
+                      color: Colors.black12,
                     ),
-                    SizedBox(height: 20),
-                    _selectedFileName != null
-                        ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    SizedBox(height: 50),
+                    Center(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Color.fromARGB(255, 234, 221, 245),
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                            )
+                          ],
+                        ),
+                        padding: EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ElevatedButton(
+                              onPressed: _pickFile,
+                              child: Text('اختر ملف PDF'),
+                            ),
+                            SizedBox(height: 20),
+                            _selectedFileName != null
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'الملف المختار : $_selectedFileName',
+                                        style: TextStyle(fontSize: 16),
+                                      ),
+                                      Text(
+                                        'حجم الملف : ${_selectedFileSize!.toStringAsFixed(2)} ميغابايت',
+                                        style: TextStyle(fontSize: 16),
+                                      ),
+                                    ],
+                                  )
+                                : Text(
+                                    'لم يتم اختيار أي ملف',
+                                    style: TextStyle(
+                                        fontSize: 16, color: Colors.red),
+                                  ),
+                            SizedBox(height: 20),
+                            TextField(
+                              controller: _bookNameController,
+                              decoration: InputDecoration(
+                                labelText: 'اسم الكتاب',
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            SizedBox(height: 20),
+                            TextField(
+                              controller: _descriptionController,
+                              decoration: InputDecoration(
+                                labelText: 'الوصف',
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            SizedBox(height: 20),
+                            TextField(
+                              controller: _pagesNumberController,
+                              decoration: InputDecoration(
+                                labelText: 'عدد الصفحات',
+                                border: OutlineInputBorder(),
+                              ),
+                              keyboardType: TextInputType.number,
+                            ),
+                            SizedBox(height: 30),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("اسم المادة",
+                                    style: TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800)),
+                                DropdownButton<String>(
+                                  hint: Text('اختر المادة'),
+                                  value: _selectedSubjectName,
+                                  items: _subjects.map((subject) {
+                                    return DropdownMenuItem<String>(
+                                      value: subject.subjectName,
+                                      child: Text(subject.subjectName),
+                                    );
+                                  }).toList(),
+                                  onChanged: _onSubjectSelected,
+                                ),
+                              ],
+                            ),
+                            if (_selectedSubjectId != null) ...[
+                              SizedBox(height: 20),
+                              Text(
+                                'المادة: $_selectedSubjectName',
+                                style: TextStyle(fontSize: 18),
+                              ),
+                              _isUploading
+                                  ? CircularProgressIndicator()
+                                  : ElevatedButton(
+                                      onPressed: _uploadBook,
+                                      child: Text('رفع الكتاب'),
+                                    ),
+                              SizedBox(height: 20),
+                              _uploadMessage.isNotEmpty
+                                  ? Text(
+                                      _uploadMessage,
+                                      style: TextStyle(
+                                        color: _uploadMessage.contains('نجاح')
+                                            ? Colors.green
+                                            : Colors.red,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    )
+                                  : SizedBox.shrink(),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 40,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          'الملف المختار : $_selectedFileName',
-                          style: TextStyle(fontSize: 16),
-                        ),
-                        Text(
-                          'حجم الملف : ${_selectedFileSize!.toStringAsFixed(2)} ميغابايت',
-                          style: TextStyle(fontSize: 16),
-                        ),
+                        Container(
+                          // width: 300,
+                          // height: 300,
+                          // child: Image.asset(
+                          //     'images/9fcd9f4749a6376e62682be4fe2522d4.jpg'),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: CircleAvatar(
+                              radius: 100,
+                              backgroundImage: AssetImage(
+                                  'images/9fcd9f4749a6376e62682be4fe2522d4.jpg'),
+                            ),
+                          ),
+                        )
                       ],
                     )
-                        : Text(
-                      'لم يتم اختيار أي ملف',
-                      style: TextStyle(fontSize: 16, color: Colors.red),
-                    ),
-                    SizedBox(height: 20),
-                    TextField(
-                      controller: _bookNameController,
-                      decoration: InputDecoration(
-                        labelText: 'اسم الكتاب',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    SizedBox(height: 20),
-                    TextField(
-                      controller: _descriptionController,
-                      decoration: InputDecoration(
-                        labelText: 'الوصف',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    SizedBox(height: 20),
-                    TextField(
-                      controller: _pagesNumberController,
-                      decoration: InputDecoration(
-                        labelText: 'عدد الصفحات',
-                        border: OutlineInputBorder(),
-                      ),
-                      keyboardType: TextInputType.number,
-                    ),
-                    SizedBox(height: 30),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text("اسم المادة", style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.w800)),
-                        DropdownButton<String>(
-                          hint: Text('اختر المادة'),
-                          value: _selectedSubjectName,
-                          items: _subjects.map((subject) {
-                            return DropdownMenuItem<String>(
-                              value: subject.subjectName,
-                              child: Text(subject.subjectName),
-                            );
-                          }).toList(),
-                          onChanged: _onSubjectSelected,
-                        ),
-                      ],
-                    ),
-                    if (_selectedSubjectId != null) ...[
-                      SizedBox(height: 20),
-                      Text(
-                        'المادة: $_selectedSubjectName',
-                        style: TextStyle(fontSize: 18),
-                      ),
-                      _isUploading
-                          ? CircularProgressIndicator()
-                          : ElevatedButton(
-                        onPressed: _uploadBook,
-                        child: Text('رفع الكتاب'),
-                      ),
-                      SizedBox(height: 20),
-                      _uploadMessage.isNotEmpty
-                          ? Text(
-                        _uploadMessage,
-                        style: TextStyle(
-                          color: _uploadMessage.contains('نجاح') ? Colors.green : Colors.red,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      )
-                          : SizedBox.shrink(),
-                    ],
                   ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -377,7 +469,7 @@ class Subject {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'subject_name': subjectName,
-  };
+        'id': id,
+        'subject_name': subjectName,
+      };
 }
